@@ -4,6 +4,7 @@ import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.fluids.FluidBuilder;
 import com.gregtechceu.gtceu.api.fluids.FluidState;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
+import net.minecraft.resources.ResourceLocation;
 import net.phoenix.phoenix_fission.PhoenixFission;
 
 public class PhoenixFissionMaterials {
@@ -16,7 +17,9 @@ public class PhoenixFissionMaterials {
                         .state(FluidState.LIQUID)
                         .density(700)
                         .viscosity(300)
-                        .disableBucket())
+                        .disableBucket()
+                        .still(new ResourceLocation("gtceu", "block/fluids/fluid.steam.still"))
+                        .flowing(new ResourceLocation("gtceu", "block/fluids/fluid.steam.flowing")))
                 .color(0xFFE6F0F5)
                 .buildAndRegister();
     }

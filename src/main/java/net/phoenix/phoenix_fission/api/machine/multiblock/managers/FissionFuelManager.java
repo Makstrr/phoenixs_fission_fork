@@ -24,6 +24,7 @@ import net.phoenix.phoenix_fission.api.block.iface.IFissionFuelRodType;
 import net.phoenix.phoenix_fission.api.block.iface.IFissionModeratorType;
 import net.phoenix.phoenix_fission.api.machine.multiblock.FissionWorkableElectricMultiblockMachine;
 import net.phoenix.phoenix_fission.configs.PhoenixFissionConfigs;
+import net.minecraft.nbt.CompoundTag;
 
 public class FissionFuelManager {
    protected final FissionWorkableElectricMultiblockMachine machine;
@@ -138,7 +139,7 @@ public class FissionFuelManager {
 
    public void consumeFuelTick(int ignoredMachineParallels) {
       FissionComponentManager comp = this.machine.getComponentManager();
-      if (!comp.getActiveFuelRods().isEmpty() && !(this.machine.getReactivityFactor() <= 0.0)) {
+      if (!comp.getActiveFuelRods().isEmpty() && !(this.machine.getEffectiveReactivityFactor() <= 0.0)) {
          PhoenixFissionConfigs.HeatModelConfigs hm = PhoenixFissionConfigs.INSTANCE.fission.heatModel;
          int totalRods = comp.getActiveFuelRods().size();
          double rodInteractionFactor = this.computeRodInteractionFactor(totalRods);
@@ -146,15 +147,15 @@ public class FissionFuelManager {
          double reactivity = this.machine.getEffectiveReactivityFactor();
          double discountMulti = this.computeModeratorFuelDiscountMultiplier();
          Map<IFissionFuelRodType, Long> fuelRodThreads = comp.getActiveFuelRods()
-            .stream()
-            .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
+                 .stream()
+                 .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
 
          for (Entry<IFissionFuelRodType, Long> threadGroup : fuelRodThreads.entrySet()) {
             IFissionFuelRodType fuelType = threadGroup.getKey();
             long countOfThisType = threadGroup.getValue();
             if (fuelType.getAmountPerCycle() > 0) {
                double perTickConsumption = this.computeFuelConsumptionForRodGroup(
-                  fuelType, countOfThisType, rodInteractionFactor, heatScalar, discountMulti, reactivity
+                       fuelType, countOfThisType, rodInteractionFactor, heatScalar, discountMulti, reactivity
                );
                String key = fuelType.getName();
                double remainder = this.machine.fuelRemainderPerType.getOrDefault(key, 0.0) + perTickConsumption;
@@ -163,17 +164,31 @@ public class FissionFuelManager {
                   this.machine.fuelRemainderPerType.put(key, remainder);
                } else {
                   String itemIn = fuelType.getFuelKey();
-                  if (itemIn.isEmpty()) {
+                  if (itemIn.isEmpty() || "minecraft:air".equalsIgnoreCase(itemIn)) {
                      this.machine.fuelRemainderPerType.put(key, remainder);
                   } else if (!this.processItemConsumption(itemIn, directConsume)) {
                      this.machine.fuelRemainderPerType.put(key, remainder);
                   } else {
+                     this.machine.fuelRemainderPerType.put(key, remainder - directConsume);
+
                      String itemOut = fuelType.getOutputKey();
-                     if (!itemOut.isEmpty() && !"none".equalsIgnoreCase(itemOut) && !itemOut.equalsIgnoreCase(itemIn)) {
+                     String spentKey = fuelType.getSpentFuelKey();
+
+                     if (!spentKey.isEmpty() && (itemOut.isEmpty() || "none".equalsIgnoreCase(itemOut) || "minecraft:air".equalsIgnoreCase(itemOut) || itemOut.equalsIgnoreCase(spentKey))) {
+                        AssemblyState state = new AssemblyState(1.0, fuelType.getDurationTicks());
+                        for (int i = 0; i < directConsume; i++) {
+                           ItemStack spentStack = this.createSpentFuelItem(fuelType, state);
+                           if (!spentStack.isEmpty()) {
+                              this.machine.executeItemIO(spentStack, IO.OUT);
+                           }
+                        }
+                     } else if (!itemOut.isEmpty() && !"none".equalsIgnoreCase(itemOut) && !"minecraft:air".equalsIgnoreCase(itemOut) && !itemOut.equalsIgnoreCase(itemIn)) {
                         ResourceLocation outRl = ResourceLocation.tryParse(itemOut);
                         if (outRl != null && ForgeRegistries.ITEMS.containsKey(outRl)) {
-                           this.machine
-                              .executeItemIO(new ItemStack(Objects.requireNonNull((Item)ForgeRegistries.ITEMS.getValue(outRl)), directConsume), IO.OUT);
+                           this.machine.executeItemIO(
+                                   new ItemStack(Objects.requireNonNull(ForgeRegistries.ITEMS.getValue(outRl)), directConsume),
+                                   IO.OUT
+                           );
                         }
                      }
                   }
@@ -263,6 +278,17 @@ public class FissionFuelManager {
       } else {
          this.machine.lastGeneratedEUt = 0L;
       }
+   }
+
+   public record AssemblyState(double burnup, long ticksInCore) {}
+
+   private ItemStack resolveKeyToItem(String key, int count) {
+      ResourceLocation rl = ResourceLocation.tryParse(key);
+      if (rl != null && ForgeRegistries.ITEMS.containsKey(rl)) {
+         Item item = ForgeRegistries.ITEMS.getValue(rl);
+         if (item != null) return new ItemStack(item, count);
+      }
+      return ItemStack.EMPTY;
    }
 
    public int calcEUBoost() {

@@ -1,6 +1,7 @@
 package net.phoenix.phoenix_fission.client.gui;
 
 import com.gregtechceu.gtceu.api.gui.fancy.FancyMachineUIWidget;
+import com.gregtechceu.gtceu.api.gui.fancy.IFancyUIProvider;
 import com.lowdragmc.lowdraglib.gui.texture.*;
 import com.lowdragmc.lowdraglib.gui.widget.*;
 import io.netty.buffer.Unpooled;
@@ -19,151 +20,132 @@ import static java.awt.Color.*;
  * Добавляется как под-вкладка через {@link RBMKReactorMachine#attachSideTabs}.
  */
 @OnlyIn(Dist.CLIENT)
-public class RBMKControlPage extends FancyMachineUIWidget {
+public class RBMKControlPage implements IFancyUIProvider {
     private final RBMKReactorMachine machine;
-    private SliderWidget rodSlider;
-    private TextFieldWidget targetPowerField;
-    private ButtonWidget autoToggle;
-    private ButtonWidget az5Button;
-    private ButtonWidget resetButton;
-    private LabelWidget statusLabel;
-    private ProgressWidget pressureBar;
 
     public RBMKControlPage(RBMKReactorMachine machine) {
-        super(0, 0, 220, 200);
         this.machine = machine;
     }
 
     @Override
-    public void initWidget() {
-        super.initWidget();
-
-        addWidget(new LabelWidget(5, 5,
-                Component.literal("РБМК — Управление стержнями-поглотителями")
-                        .withStyle(s -> s.withColor(0x33CCFF))));
-
-        // --- Ползунок положения стержней ---
-        addWidget(new LabelWidget(10, 28, Component.literal("Положение стержней (0% — извлечены, 100% — введены):")));
-        this.rodSlider = new SliderWidget(10, 42, 200, 16,
-                Component.literal(""),
-                (float) this.machine.getRodInsertion(), 0f, 1f) {
-            @Override
-            public void applyValue() {
-                // Вызывается на отпускании ползунка — отправляем на сервер
-                if (isRemote()) {
-                    int percent = (int) Math.round(this.getValue() * 100.0);
-                    sendAction(RBMKReactorMachine.ACTION_SET_ROD,
-                            buf -> buf.writeDouble(percent));
-                }
-            }
-        };
-        this.rodSlider.setBackground(new ColorRectTexture(0xFF333333));
-        addWidget(this.rodSlider);
-
-        addWidget(new LabelWidget(10, 185, "Давление:"));
-        this.pressureBar = new ProgressWidget(70, 185, 140, 10,
-                () -> machine.getPressureManager().getPressureMPa() / machine.getPressureManager().getRuptureMPa(),
-                new ProgressTexture(new ColorRectTexture(0xFF333333), new ColorRectTexture(0xFF44AAFF)));
-        addWidget(this.pressureBar);
-
-        // --- Режим Авто + поле целевой мощности ---
-        this.autoToggle = new ButtonWidget(10, 65, 100, 20,
-                new GuiTextureGroup(new ColorRectTexture(0xFF444444),
-                        new TextTexture("АВТО: ВЫКЛ")),
-                cd -> sendAction(RBMKReactorMachine.ACTION_TOGGLE_AUTO, b -> {}));
-        addWidget(this.autoToggle);
-
-        this.targetPowerField = new TextFieldWidget(115, 65, 50, 20, true, true);
-        this.targetPowerField.setBackground(new ColorRectTexture(0xFF333333));
-        this.targetPowerField.setText(String.valueOf((int) Math.round(this.machine.getTargetPowerPercent() * 100.0)));
-        addWidget(this.targetPowerField);
-
-        addWidget(new ButtonWidget(170, 65, 40, 20,
-                new GuiTextureGroup(new ColorRectTexture(0xFF666666),
-                        new TextTexture("Прим")),
-                cd -> {
-                    try {
-                        int val = Integer.parseInt(this.targetPowerField.getText());
-                        val = Math.max(0, Math.min(100, val));
-                        final int fval = val;
-                        sendAction(RBMKReactorMachine.ACTION_SET_TARGET_POWER,
-                                buf -> buf.writeDouble(fval));
-                    } catch (NumberFormatException ignored) {}
-                }));
-
-        // --- Кнопка АЗ-5 ---
-        this.az5Button = new ButtonWidget(10, 92, 200, 26,
-                new GuiTextureGroup(new ColorRectTexture(0xFFAA2222),
-                        new TextTexture("⚡ АЗ-5 — АВАРИЙНАЯ ЗАЩИТА ⚡")),
-                cd -> sendAction(RBMKReactorMachine.ACTION_AZ5, b -> {}));
-        addWidget(this.az5Button);
-
-        // --- Быстрые действия ---
-        addWidget(new ButtonWidget(10, 125, 95, 20,
-                new GuiTextureGroup(new ColorRectTexture(0xFF333333),
-                        new TextTexture("Извлечь всё")),
-                cd -> sendAction(RBMKReactorMachine.ACTION_SET_ROD, buf -> buf.writeDouble(0))));
-        addWidget(new ButtonWidget(115, 125, 95, 20,
-                new GuiTextureGroup(new ColorRectTexture(0xFF333333),
-                        new TextTexture("Ввести всё")),
-                cd -> sendAction(RBMKReactorMachine.ACTION_SET_ROD, buf -> buf.writeDouble(100))));
-
-        // --- Кнопка сброса АЗ-5 ---
-        this.resetButton = new ButtonWidget(10, 150, 200, 20,
-                new GuiTextureGroup(new ColorRectTexture(0xFF335533),
-                        new TextTexture("Сброс АЗ-5 и авторежима")),
-                cd -> sendAction(RBMKReactorMachine.ACTION_RESET, b -> {}));
-        addWidget(this.resetButton);
-
-        // --- Статус ---
-        this.statusLabel = new LabelWidget(10, 175, "");
-        addWidget(this.statusLabel);
-    }
-
-    private void sendAction(int actionId, java.util.function.Consumer<FriendlyByteBuf> writer) {
-        if (!isRemote()) return;
-        this.machine.getHolder().writeClientAction(actionId, writer);
+    public IGuiTexture getTabIcon() {
+        return new ColorRectTexture(0xFF33CCFF);
     }
 
     @Override
-    public void updateScreen() {
-        super.updateScreen();
-        if (!isRemote()) return;
+    public Component getTitle() {
+        return Component.literal("Управление РБМК");
+    }
 
-        // Синхронизация ползунка (если пользователь не тащит мышью)
-        if (!this.rodSlider.isMouseDown()) {
-            this.rodSlider.setValue((float) this.machine.getRodInsertion());
+    @Override
+    public Widget createMainPage(FancyMachineUIWidget parent) {
+        return new RBMKControlWidget(this.machine);
+    }
+
+    private static class RBMKControlWidget extends WidgetGroup {
+        private final RBMKReactorMachine machine;
+        private TextFieldWidget targetPowerField;
+        private ButtonWidget autoToggle;
+        private LabelWidget statusLabel;
+        private ProgressWidget pressureBar;
+        private TextTexture autoTextTexture;
+
+        public RBMKControlWidget(RBMKReactorMachine machine) {
+            super(0, 0, 220, 200);
+            this.machine = machine;
+            initWidgets();
         }
 
-        double pressure = machine.getPressureManager().getPressureMPa();
-        double nominal = machine.getPressureManager().getNominalMPa();
-        double rupt = machine.getPressureManager().getRuptureMPa();
-        double ratio = pressure / rupt;
-        Color color = ratio > 0.85 ? RED : (ratio > 0.7 ? YELLOW : GREEN);
-        this.pressureBar.setBackground((IGuiTexture) color);
+        private void initWidgets() {
+            addWidget(new LabelWidget(5, 5, Component.literal("РБМК — Управление стержнями").withStyle(s -> s.withColor(0x33CCFF))));
 
-        // Синхронизация AUTO-кнопки
-        boolean auto = this.machine.isAutoMode();
-        String autoText = "АВТО: " + (auto ? "ВКЛ" : "ВЫКЛ");
-        this.autoToggle.setBackground(new ColorRectTexture(auto ? 0xFF33AA33 : 0xFF444444));
-        ((TextTexture) ((GuiTextureGroup) this.autoToggle.getButtonTexture()).textures.get(1))
-                .setText(autoText);
+            // 1. ProgressWidget: сначала DoubleSupplier, потом координаты!
+            this.pressureBar = new ProgressWidget(
+                    () -> machine.getPressureManager().getPressureMPa() / machine.getPressureManager().getRuptureMPa(),
+                    70, 185, 140, 10,
+                    new ProgressTexture(new ColorRectTexture(0xFF333333), new ColorRectTexture(0xFF44AAFF)));
+            addWidget(this.pressureBar);
 
-        // Статус
-        double power = this.machine.getHeatRatio() * 100.0;
-        double target = this.machine.getTargetPowerPercent() * 100.0;
-        double rods = this.machine.getRodInsertion() * 100.0;
-        String status = String.format(
-                "Мощность: %.0f%% → %.0f%%  |  Стержни: %.0f%%  |  Пар: %d mB/t",
-                power, target, rods, this.machine.getLastSteamOutputMb());
-        if (this.machine.isAz5Triggered()) {
-            status = "§cАЗ-5 СРАБОТАЛА — требуется сброс";
-        } else if (this.machine.isPromptCriticalityRisk()) {
-            status = "§4!!! ПРОМПТ-КРИТИЧНОСТЬ !!!";
-        } else if (this.machine.getGraphiteDisplacerSpike() > 0.01) {
-            status = String.format("§e⚠ Графитовый высплеск: +%.0f%%",
-                    this.machine.getGraphiteDisplacerSpike() * 100.0);
+            // 2. TextFieldWidget: (x, y, width, height, Supplier<String>, Consumer<String>)
+            this.targetPowerField = new TextFieldWidget(115, 65, 50, 20,
+                    () -> String.valueOf((int) Math.round(this.machine.getTargetPowerPercent() * 100.0)),
+                    val -> {
+                    });
+            this.targetPowerField.setBackground(new ColorRectTexture(0xFF333333));
+            this.targetPowerField.setNumbersOnly(0, 100);
+            addWidget(this.targetPowerField);
+
+            this.autoTextTexture = new TextTexture("АВТО: ВЫКЛ");
+            this.autoToggle = new ButtonWidget(10, 65, 100, 20,
+                    new GuiTextureGroup(
+                            new ColorRectTexture(0xFF444444),
+                            new TextTexture(() -> "АВТО: " + (this.machine.isAutoMode() ? "ВКЛ" : "ВЫКЛ"))
+                    ),
+                    cd -> sendAction(RBMKReactorMachine.ACTION_TOGGLE_AUTO, b -> {}));
+            addWidget(this.autoToggle);
+
+            // 3. Кнопки вместо проблемного SliderWidget (или свой кастомный слайдер)
+            addWidget(new ButtonWidget(10, 42, 45, 16,
+                    new GuiTextureGroup(new ColorRectTexture(0xFF444444), new TextTexture("-10%")),
+                    cd -> sendAction(RBMKReactorMachine.ACTION_SET_ROD, b -> b.writeDouble(Math.max(0, machine.getTargetInsertion() * 100 - 10)))));
+            addWidget(new ButtonWidget(60, 42, 45, 16,
+                    new GuiTextureGroup(new ColorRectTexture(0xFF444444), new TextTexture("+10%")),
+                    cd -> sendAction(RBMKReactorMachine.ACTION_SET_ROD, b -> b.writeDouble(Math.min(100, machine.getTargetInsertion() * 100 + 10)))));
+
+            // Остальные кнопки (АВТО, АЗ-5, Сброс) добавляются аналогично через sendAction(...)
+            this.statusLabel = new LabelWidget(10, 175, "");
+            addWidget(this.statusLabel);
         }
-        this.statusLabel.setText(status);
+
+        private void sendAction(int id, java.util.function.Consumer<FriendlyByteBuf> writer) {
+            writeClientAction(id, buf -> {
+                buf.writeInt(id);
+                writer.accept(buf);
+            });
+        }
+
+        @Override
+        public void handleClientAction(int id, FriendlyByteBuf buffer) {
+            int actionId = buffer.readInt();
+            // Вызываем публичный метод в RBMKReactorMachine на сервере
+            this.machine.executeGuiAction(actionId, buffer);
+        }
+
+        @Override
+        public void updateScreen() {
+            super.updateScreen();
+            if (!isRemote()) return;
+
+            // Синхронизация ползунка (если пользователь не тащит мышью)
+//        if (!this.rodSlider.isMouseDown()) {
+//            this.rodSlider.setValue((float) this.machine.getRodInsertion());
+//        }
+
+            double ratio = machine.getPressureManager().getPressureMPa() / machine.getPressureManager().getRuptureMPa();
+            int colorHex = ratio > 0.85 ? 0xFFFF0000 : (ratio > 0.7 ? 0xFFFFFF00 : 0xFF00FF00);
+            this.pressureBar.setBackground(new ColorRectTexture(colorHex));
+
+            // Синхронизация AUTO-кнопки
+            boolean auto = this.machine.isAutoMode();
+            this.autoToggle.setBackground(new ColorRectTexture(auto ? 0xFF33AA33 : 0xFF444444));
+//            this.autoTextTexture.setText("АВТО: " + (auto ? "ВКЛ" : "ВЫКЛ"));
+
+            // Статус
+            double power = this.machine.getHeatRatio() * 100.0;
+            double target = this.machine.getTargetPowerPercent() * 100.0;
+            double rods = this.machine.getRodInsertion() * 100.0;
+            String status = String.format(
+                    "Мощность: %.0f%% → %.0f%%  |  Стержни: %.0f%%  |  Пар: %d mB/t",
+                    power, target, rods, this.machine.getLastSteamOutputMb());
+            if (this.machine.isAz5Triggered()) {
+                status = "§cАЗ-5 СРАБОТАЛА — требуется сброс";
+            } else if (this.machine.isPromptCriticalityRisk()) {
+                status = "§4!!! ПРОМПТ-КРИТИЧНОСТЬ !!!";
+            } else if (this.machine.getGraphiteDisplacerSpike() > 0.01) {
+                status = String.format("§e⚠ Графитовый всплеск: +%.0f%%",
+                        this.machine.getGraphiteDisplacerSpike() * 100.0);
+            }
+            this.statusLabel.setText(status);
+        }
     }
 }

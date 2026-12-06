@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "phoenix_fission:block/machine/iv_rbmk_redstone_input",
+      "x": 90
+    },
+    "facing=east": {
+      "model": "phoenix_fission:block/machine/iv_rbmk_redstone_input",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "phoenix_fission:block/machine/iv_rbmk_redstone_input"
+    },
+    "facing=south": {
+      "model": "phoenix_fission:block/machine/iv_rbmk_redstone_input",
+      "y": 180
+    },
+    "facing=up": {
+      "gtceu:z": 180,
+      "model": "phoenix_fission:block/machine/iv_rbmk_redstone_input",
+      "x": 270
+    },
+    "facing=west": {
+      "model": "phoenix_fission:block/machine/iv_rbmk_redstone_input",
+      "y": 270
+    }
+  }
+}

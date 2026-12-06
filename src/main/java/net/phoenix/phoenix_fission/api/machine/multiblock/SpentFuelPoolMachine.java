@@ -368,13 +368,11 @@ public class SpentFuelPoolMachine extends WorkableElectricMultiblockMachine {
             builder.output(ItemRecipeCapability.CAP, SizedIngredient.create(stack));
         }
         GTRecipe dummy = builder.buildRawRecipe();
-        if (type == IO.IN) {
-            boolean matches = RecipeHelper.matchRecipe(this, dummy).isSuccess();
-            if (simulate || !matches) return matches;
+        if (simulate) {
+            return RecipeHelper.matchRecipe(this, dummy).isSuccess();
         }
-        return simulate ? true
-                : RecipeHelper.handleRecipeIO(this, dummy, type,
-                this.getRecipeLogic().getChanceCaches()).isSuccess();
+        return RecipeHelper.matchRecipe(this, dummy).isSuccess()
+                && RecipeHelper.handleRecipeIO(this, dummy, type, this.getRecipeLogic().getChanceCaches()).isSuccess();
     }
 
     public boolean executeFluidIO(FluidStack stack, IO type, boolean simulate) {
@@ -386,13 +384,11 @@ public class SpentFuelPoolMachine extends WorkableElectricMultiblockMachine {
             builder.outputFluids(stack);
         }
         GTRecipe dummy = builder.buildRawRecipe();
-        if (type == IO.IN) {
-            boolean matches = RecipeHelper.matchRecipe(this, dummy).isSuccess();
-            if (simulate || !matches) return matches;
+        if (simulate) {
+            return RecipeHelper.matchRecipe(this, dummy).isSuccess();
         }
-        return simulate ? true
-                : RecipeHelper.handleRecipeIO(this, dummy, type,
-                this.getRecipeLogic().getChanceCaches()).isSuccess();
+        return RecipeHelper.matchRecipe(this, dummy).isSuccess()
+                && RecipeHelper.handleRecipeIO(this, dummy, type, this.getRecipeLogic().getChanceCaches()).isSuccess();
     }
 
     private static boolean isSpentFuel(ItemStack stack) {

@@ -296,40 +296,31 @@ public class RBMKReactorMachine extends FissionWorkableElectricMultiblockMachine
     // ============================================================
     // Сетевые команды от GUI
     // ============================================================
-    @Override
-    public boolean handleClientAction(int id, FriendlyByteBuf buffer) {
+    public void executeGuiAction(int id, FriendlyByteBuf buffer) {
         switch (id) {
             case ACTION_SET_ROD -> {
                 this.targetInsertion = clamp01(buffer.readDouble() / 100.0);
                 this.autoMode = false;
                 this.az5Triggered = false;
                 this.markDirty();
-                return true;
             }
             case ACTION_TOGGLE_AUTO -> {
                 this.autoMode = !this.autoMode;
                 if (!this.autoMode) this.targetInsertion = this.rodInsertion;
                 this.markDirty();
-                return true;
             }
             case ACTION_SET_TARGET_POWER -> {
                 this.targetPowerPercent = clamp01(buffer.readDouble() / 100.0);
                 this.markDirty();
-                return true;
             }
-            case ACTION_AZ5 -> {
-                this.triggerAZ5();
-                return true;
-            }
+            case ACTION_AZ5 -> this.triggerAZ5();
             case ACTION_RESET -> {
                 this.az5Triggered = false;
                 this.targetInsertion = this.rodInsertion;
                 this.autoMode = false;
                 this.markDirty();
-                return true;
             }
         }
-        return super.handleClientAction(id, buffer);
     }
 
     private void triggerAZ5() {
@@ -359,6 +350,7 @@ public class RBMKReactorMachine extends FissionWorkableElectricMultiblockMachine
     public double getSteamQuality() { return this.steamQuality; }
     public double getVoidCoefficient() { return this.voidCoefficient; }
     public double getGraphiteDisplacerSpike() { return this.graphiteDisplacerSpike; }
+    public boolean isPromptCriticalityRisk() { return this.promptCriticalityRisk; }
 
     // ============================================================
     // GUI

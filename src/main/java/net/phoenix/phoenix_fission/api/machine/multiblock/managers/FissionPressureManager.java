@@ -105,6 +105,9 @@ public class FissionPressureManager {
      * @param coolantMbInjected сколько mB воды подано в контур
      */
     public void tick(boolean running, double heatDelta, long steamMbExtracted, long coolantMbInjected) {
+        if (!this.machine.isThermalReactor()) {
+            return;
+        }
         if (this.ruptured) {
             this.tickPostRupture();
             return;

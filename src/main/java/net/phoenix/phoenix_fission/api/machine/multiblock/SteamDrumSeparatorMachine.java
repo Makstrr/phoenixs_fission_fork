@@ -32,11 +32,11 @@ import net.phoenix.phoenix_fission.api.machine.multiblock.util.FissionIOHelper;
 @MethodsReturnNonnullByDefault
 public class SteamDrumSeparatorMachine extends WorkableElectricMultiblockMachine {
     protected static final ManagedFieldHolder MANAGED_FIELD_HOLDER = new ManagedFieldHolder(
-            SteamDrumSeparatorMachine.class, FissionWorkableElectricMultiblockMachine.MANAGED_FIELD_HOLDER
+            SteamDrumSeparatorMachine.class, WorkableElectricMultiblockMachine.MANAGED_FIELD_HOLDER
     );
 
     public static final int MAX_THROUGHPUT_PER_TICK = 1000; // mB/t на один барабан
-    public static final double STEAM_FRACTION = 0.75;
+    public static final double STEAM_FRACTION = 0.5;
     public static final int EU_PER_1000_MB = 8;
 
     @Persisted @DescSynced public int processedLastTick = 0;

@@ -196,7 +196,7 @@
   "block.phoenix_fission.steam_drum_separator": "Барабан-сепаратор РБМК",
   "block.phoenix_fission.rbmk_redstone_input": "Входной редстоун-порт РБМК",
   "block.phoenix_fission.rbmk_redstone_output": "Выходной редстоун-порт РБМК",
-  "fluid.phoenix_fission.steam_water_mixture": "Пароводяная смесь",
+  "material.phoenix_fission.steam_water_mixture": "Пароводяная смесь",
   "block.phoenix_fission.pressure_relief_valve": "Предохранительный клапан РБМК",
   "phoenix_fission.machine.pressure_relief_valve.tooltip": "Открывается редстоун-сигналом для сброса давления",
   "phoenix_fission.machine.pressure_relief_valve.tooltip2": "Автоматически открывается при давлении больше установленного предела",
@@ -208,5 +208,7 @@
   "item.phoenix_fission.cooled_spent_fuel_assembly": "Охлаждённое отработанное ядерное топливо",
   "phoenix_fission.spent_pool.water_ok": "Циркуляция воды: НОРМА",
   "phoenix_fission.spent_pool.no_water": "Циркуляция воды: ОТСУТСТВУЕТ",
-  "phoenix_fission.spent_pool.overheated": "Перегрев бассейна, риск утечки ядерных отходов"
+  "phoenix_fission.spent_pool.overheated": "Перегрев бассейна, риск утечки ядерных отходов",
+  "emi.category.phoenix_fission.steam_drum_separator": "Барабан-сепаратор РБМК",
+  "emi.category.phoenix_fission.spent_fuel_pool": "Бассейн выдержки ОЯТ"
 }

@@ -3,6 +3,7 @@ package net.phoenix.phoenix_fission.integration.kubejs.builders;
 import dev.latvian.mods.kubejs.block.BlockBuilder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
+import net.phoenix.phoenix_fission.PhoenixFission;
 import net.phoenix.phoenix_fission.api.PhoenixAPI;
 import net.phoenix.phoenix_fission.api.block.FissionFuelRodBlock;
 import net.phoenix.phoenix_fission.api.block.iface.IFissionFuelRodType;
@@ -14,10 +15,17 @@ public class FissionFuelRodBlockBuilder extends BlockBuilder {
    public transient int durationTicks = 20;
    public transient int amountPerCycle = 1;
    public transient int neutronBias = 0;
+   public transient int tintColor = -1;
    @NotNull
    public transient String fuelKey = "";
    @NotNull
    public transient String outputKey = "";
+   @NotNull
+   public transient String spentFuelKey = "phoenix_fission:spent_fuel_assembly";
+   @NotNull
+   public transient String cooledSpentFuelKey = "phoenix_fission:cooled_spent_fuel_assembly";
+   public transient long spentFuelDecayTicks = 72000L;
+   public transient double decayHeatFraction = 0.1;
    public transient String texture = "phoenix_fission:block/fission/fuel_rod_base";
 
    public FissionFuelRodBlockBuilder(ResourceLocation i) {
@@ -25,8 +33,9 @@ public class FissionFuelRodBlockBuilder extends BlockBuilder {
       this.noValidSpawns(true);
    }
 
+   @Override
    public Block createObject() {
-      FissionFuelRodBlockBuilder.KjsFuelRodType type = new FissionFuelRodBlockBuilder.KjsFuelRodType();
+      KjsFuelRodType type = new KjsFuelRodType();
       FissionFuelRodBlock result = new FissionFuelRodBlock(this.createProperties(), type);
       PhoenixAPI.FISSION_FUEL_RODS.put(type, () -> result);
       return result;
@@ -57,21 +66,38 @@ public class FissionFuelRodBlockBuilder extends BlockBuilder {
       return this;
    }
 
-   public FissionFuelRodBlockBuilder fuelKey(@NotNull String fuelKey) {
-      if (fuelKey == null) {
-         throw new NullPointerException("fuelKey is marked non-null but is null");
-      }
+   public FissionFuelRodBlockBuilder tintColor(int tintColor) {
+      this.tintColor = tintColor;
+      return this;
+   }
 
-      this.fuelKey = fuelKey;
+   public FissionFuelRodBlockBuilder fuelKey(@NotNull String fuelKey) {
+      this.fuelKey = fuelKey == null ? "" : fuelKey;
       return this;
    }
 
    public FissionFuelRodBlockBuilder outputKey(@NotNull String outputKey) {
-      if (outputKey == null) {
-         throw new NullPointerException("outputKey is marked non-null but is null");
-      }
+      this.outputKey = outputKey == null ? "" : outputKey;
+      return this;
+   }
 
-      this.outputKey = outputKey;
+   public FissionFuelRodBlockBuilder spentFuelKey(@NotNull String spentFuelKey) {
+      this.spentFuelKey = spentFuelKey == null ? "" : spentFuelKey;
+      return this;
+   }
+
+   public FissionFuelRodBlockBuilder cooledSpentFuelKey(@NotNull String cooledSpentFuelKey) {
+      this.cooledSpentFuelKey = cooledSpentFuelKey == null ? "" : cooledSpentFuelKey;
+      return this;
+   }
+
+   public FissionFuelRodBlockBuilder spentFuelDecayTicks(long spentFuelDecayTicks) {
+      this.spentFuelDecayTicks = spentFuelDecayTicks;
+      return this;
+   }
+
+   public FissionFuelRodBlockBuilder decayHeatFraction(double decayHeatFraction) {
+      this.decayHeatFraction = decayHeatFraction;
       return this;
    }
 
@@ -85,6 +111,11 @@ public class FissionFuelRodBlockBuilder extends BlockBuilder {
       @Override
       public String getName() {
          return FissionFuelRodBlockBuilder.this.id.getPath();
+      }
+
+      @Override
+      public int getTintColor() {
+         return FissionFuelRodBlockBuilder.this.tintColor;
       }
 
       @Override
@@ -110,20 +141,40 @@ public class FissionFuelRodBlockBuilder extends BlockBuilder {
       @NotNull
       @Override
       public String getFuelKey() {
-         return FissionFuelRodBlockBuilder.this.fuelKey.isEmpty() ? "minecraft:air" : FissionFuelRodBlockBuilder.this.fuelKey;
+         return FissionFuelRodBlockBuilder.this.fuelKey;
       }
 
       @NotNull
       @Override
       public String getOutputKey() {
-         return FissionFuelRodBlockBuilder.this.outputKey.isEmpty() ? "minecraft:air" : FissionFuelRodBlockBuilder.this.outputKey;
+         return FissionFuelRodBlockBuilder.this.outputKey;
+      }
+
+      @Override
+      public String getSpentFuelKey() {
+         return FissionFuelRodBlockBuilder.this.spentFuelKey;
+      }
+
+      @Override
+      public String getCooledSpentFuelKey() {
+         return FissionFuelRodBlockBuilder.this.cooledSpentFuelKey;
+      }
+
+      @Override
+      public long getSpentFuelDecayTicks() {
+         return Math.max(1L, FissionFuelRodBlockBuilder.this.spentFuelDecayTicks);
+      }
+
+      @Override
+      public double getDecayHeatFraction() {
+         return Math.max(0.0, FissionFuelRodBlockBuilder.this.decayHeatFraction);
       }
 
       @NotNull
       @Override
       public ResourceLocation getTexture() {
          ResourceLocation rl = ResourceLocation.tryParse(FissionFuelRodBlockBuilder.this.texture);
-         return rl != null ? rl : ResourceLocation.fromNamespaceAndPath("phoenix_fission", "block/fission/fuel_rod_base");
+         return rl != null ? rl : PhoenixFission.id("block/fission/fuel_rod_base");
       }
 
       @NotNull

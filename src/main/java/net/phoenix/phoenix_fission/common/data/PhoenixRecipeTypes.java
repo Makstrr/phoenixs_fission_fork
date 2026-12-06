@@ -17,6 +17,8 @@ public class PhoenixRecipeTypes {
    public static GTRecipeType THERMOELECTRIC_GENERATOR_RECIPES;
    public static GTRecipeType RBMK_REACTOR_RECIPES;
    public static GTRecipeType VVER_REACTOR_RECIPES;
+    public static final GTRecipeType DRUM_SEPARATOR_RECIPES = GTRecipeTypes.register("steam_drum_separator", GTRecipeTypes.MULTIBLOCK);
+    public static final GTRecipeType SPENT_FUEL_POOL_RECIPES = GTRecipeTypes.register("spent_fuel_pool", GTRecipeTypes.MULTIBLOCK);
 
    public static void init() {
       HIGH_PERFORMANCE_BREEDER_REACTOR_RECIPES = GTRecipeTypes.register("high_performance_breeder_reactor", "multiblock", new RecipeType[0])

@@ -196,7 +196,7 @@
   "block.phoenix_fission.steam_drum_separator": "Steam Drum Separator",
   "block.phoenix_fission.rbmk_redstone_input": "RBMK Redstone Input Hatch",
   "block.phoenix_fission.rbmk_redstone_output": "RBMK Redstone Output Hatch",
-  "fluid.phoenix_fission.steam_water_mixture": "Steam-Water Mixture",
+  "material.phoenix_fission.steam_water_mixture": "Steam-Water Mixture",
   "block.phoenix_fission.pressure_relief_valve": "Pressure Relief Valve",
   "phoenix_fission.machine.pressure_relief_valve.tooltip": "Opens with redstone signal (0-15) to vent pressure",
   "phoenix_fission.machine.pressure_relief_valve.tooltip2": "Auto-opens above max operational pressure to prevent rupture",
@@ -208,5 +208,7 @@
   "item.phoenix_fission.cooled_spent_fuel_assembly": "Cooled Spent Fuel Assembly",
   "phoenix_fission.spent_pool.water_ok": "Water circulation OK",
   "phoenix_fission.spent_pool.no_water": "No water - cooling stopped",
-  "phoenix_fission.spent_pool.overheated": "Overheat - contamination risk"
+  "phoenix_fission.spent_pool.overheated": "Overheat - contamination risk",
+  "emi.category.phoenix_fission.steam_drum_separator": "RBMK Drum Separator",
+  "emi.category.phoenix_fission.spent_fuel_pool": "Spent fuel cooling pool"
 }

@@ -21,11 +21,7 @@ import com.gregtechceu.gtceu.api.recipe.modifier.ModifierFunction;
 import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifier;
 import com.gregtechceu.gtceu.api.registry.registrate.MachineBuilder;
 import com.gregtechceu.gtceu.api.registry.registrate.MultiblockMachineBuilder;
-import com.gregtechceu.gtceu.common.data.GCYMBlocks;
-import com.gregtechceu.gtceu.common.data.GTBlocks;
-import com.gregtechceu.gtceu.common.data.GTMachines;
-import com.gregtechceu.gtceu.common.data.GTMaterials;
-import com.gregtechceu.gtceu.common.data.GTRecipeModifiers;
+import com.gregtechceu.gtceu.common.data.*;
 import com.gregtechceu.gtceu.common.data.models.GTMachineModels;
 import java.util.ArrayList;
 import java.util.List;
@@ -351,18 +347,19 @@ public class PhoenixFissionMachines {
                    .langValue("§bРБМК — Канальный реактор")
                    .recipeType(PhoenixRecipeTypes.RBMK_REACTOR_RECIPES)
                    .generator(false).regressWhenWaiting(false)
-                   .recipeModifiers(new RecipeModifier[]{(RecipeModifier) ModifierFunction.IDENTITY}) // без оверклока
+                   .recipeModifiers((machine, recipe) -> ModifierFunction.IDENTITY)
                    .appearanceBlock(PhoenixFissionBlocks.FISSILE_REACTION_SAFE_CASING)
                    .pattern(definition -> FactoryBlockPattern.start()
-                           .aisle("CCCCCCC", "CGGGGGC", "CGGGGGC", "CGGGGGC", "CGGGGGC", "CGGGGGC", "CCCCCCC")
-                           .aisle("CGGGGGC", "GKKKKKG", "GKKKKKG", "GKKKKKG", "GKKKKKG", "GKKKKKG", "CGGGGGC")
-                           .aisle("CGGGGGC", "GKKKKKG", "GAAAAAG", "GAAAAAG", "GAAAAAG", "GKKKKKG", "CGGGGGC")
-                           .aisle("CGGGGGC", "GKKKKKG", "GAAAAAG", "GAAMAAG", "GAAAAAG", "GKKKKKG", "CGGGGGC")
-                           .aisle("CGGGGGC", "GKKKKKG", "GAAAAAG", "GAAAAAG", "GAAAAAG", "GKKKKKG", "CGGGGGC")
-                           .aisle("CGGGGGC", "GKKKKKG", "GKKKKKG", "GKKKKKG", "GKKKKKG", "GKKKKKG", "CGGGGGC")
-                           .aisle("CCCCCCC", "CGGGGGC", "CGGGGGC", "CGGGGGC", "CGGGGGC", "CGGGGGC", "CCCCCCC")
+                           .aisle("NNCCCNN", "NNCCCNN", "NNCCCNN", "NNCCCNN", "NNCCCNN", "NNCCCNN", "NNCCCNN")
+                           .aisle("NCGGGCN", "NCGKGCN", "NCGKGCN", "NCGKGCN", "NCGKGCN", "NCGKGCN", "NCGGGCN")
+                           .aisle("CGGGGGC", "CGKKKGC", "CGAAAGC", "CGAAAGC", "CGAAAGC", "CGKKKGC", "CGGGGGC")
+                           .aisle("CGGGGGC", "CGKKKGC", "CGKKKGC", "CGKKKGC", "CGKKKGC", "CGKKKGC", "CGGGGGC")
+                           .aisle("CGGGGGC", "CGKKKGC", "CGAAAGC", "CGAAAGC", "CGAAAGC", "CGKKKGC", "CGGGGGC")
+                           .aisle("NCGGGCN", "NCGKGCN", "NCGKGCN", "NCGKGCN", "NCGKGCN", "NCGKGCN", "NCGGGCN")
+                           .aisle("NNCCCNN", "NNCCCNN", "NNCCCNN", "NNCCCNN", "NNCCCNN", "NNCMCNN", "NNCCCNN")
                            .where('A', Predicates.air())
-                           .where('C', Predicates.blocks((Block) PhoenixFissionBlocks.FISSILE_REACTION_SAFE_CASING.get())
+                           .where('N', Predicates.any())
+                           .where('C', Predicates.blocks(GTBlocks.CASING_STAINLESS_CLEAN.get())
                                    .setMinGlobalLimited(10)
                                    .or(Predicates.abilities(PartAbility.MAINTENANCE).setExactLimit(1))
                                    .or(Predicates.autoAbilities(definition.getRecipeTypes()))   // fluid hatches
@@ -371,13 +368,13 @@ public class PhoenixFissionMachines {
                                    .or(Predicates.abilities(PhoenixPartAbility.FISSION_REDSTONE_IN).setMaxGlobalLimited(2))
                                    .or(Predicates.abilities(PhoenixPartAbility.FISSION_REDSTONE_OUT).setMaxGlobalLimited(2))
                                    .or(Predicates.abilities(PhoenixPartAbility.FISSION_PRESSURE_VALVE).setMaxGlobalLimited(2)))
-                           .where('G', Predicates.blocks((Block) PhoenixFissionBlocks.FISSILE_HEAT_SAFE_CASING.get()))
+                           .where('G', Predicates.blocks(ChemicalHelper.getBlock(TagPrefix.block, GTMaterials.Lead)))
                            .where('K', PhoenixFissionPredicates.fissionModerators()
                                    .or(PhoenixFissionPredicates.fissionFuelRods()))
                            .where('M', Predicates.controller(Predicates.blocks(definition.get())))
                            .build())
                    .model(GTMachineModels.createWorkableCasingMachineModel(
-                           PhoenixFission.id("block/fission/fissile_reaction_safe_casing"),
+                           GTCEu.id("block/casings/solid/machine_casing_clean_stainless_steel"),
                            GTCEu.id("block/multiblock/fusion_reactor")))
                    .register();
            registerFissionReactor(RBMK_REACTOR, RBMKReactorMachine.class);
@@ -390,16 +387,17 @@ public class PhoenixFissionMachines {
                    .langValue("§bВВЭР — Прототип")
                    .recipeType(PhoenixRecipeTypes.VVER_REACTOR_RECIPES)
                    .generator(false).regressWhenWaiting(false)
-                   .recipeModifiers(new RecipeModifier[]{(RecipeModifier) ModifierFunction.IDENTITY})
+                   .recipeModifiers((machine, recipe) -> ModifierFunction.IDENTITY)
                    .appearanceBlock(PhoenixFissionBlocks.FISSILE_REACTION_SAFE_CASING)
                    .pattern(definition -> FactoryBlockPattern.start()
-                           .aisle("CCCCC", "CGGGC", "CGGGC", "CGGGC", "CGGGC", "CGGGC", "CCCCC")
+                           .aisle("CCCCC", "CGGGC", "CGSGC", "CGSGC", "CGSGC", "CGGGC", "CCCCC")
                            .aisle("CGGGC", "GKKKG", "GKKKG", "GKKKG", "GKKKG", "GKKKG", "CGGGC")
-                           .aisle("CGFGC", "GKAAG", "GKAAG", "GKAAG", "GKAAG", "GKKKG", "CGFGC")
+                           .aisle("CGFGC", "GKAAM", "GKAAS", "GKAAS", "GKAAS", "GKKKG", "CGFGC")
                            .aisle("CGGGC", "GKKKG", "GKKKG", "GKKKG", "GKKKG", "GKKKG", "CGGGC")
-                           .aisle("CCMCC", "CGGGC", "CGGGC", "CGGGC", "CGGGC", "CGGGC", "CCCCC")
+                           .aisle("CCCCC", "CGGGC", "CGSGC", "CGSGC", "CGSGC", "CGGGC", "CCCCC")
                            .where('A', Predicates.air())
-                           .where('C', Predicates.blocks((Block) PhoenixFissionBlocks.FISSILE_REACTION_SAFE_CASING.get())
+                           .where('.', Predicates.any())
+                           .where('C', Predicates.blocks(PhoenixFissionBlocks.FISSILE_REACTION_SAFE_CASING.get())
                                    .setMinGlobalLimited(10)
                                    .or(Predicates.abilities(PartAbility.MAINTENANCE).setExactLimit(1))
                                    .or(Predicates.autoAbilities(definition.getRecipeTypes()))
@@ -407,11 +405,12 @@ public class PhoenixFissionMachines {
                                    .or(Predicates.abilities(PhoenixPartAbility.FISSION_SENSOR).setMaxGlobalLimited(2))
                                    .or(Predicates.abilities(PhoenixPartAbility.FISSION_PRESSURE_VALVE).setMaxGlobalLimited(2)))
                            .where('F', Predicates.blocks((Block) GTBlocks.CASING_POLYTETRAFLUOROETHYLENE_PIPE.get()))
-                           .where('G', Predicates.blocks((Block) PhoenixFissionBlocks.FISSILE_HEAT_SAFE_CASING.get()))
+                           .where('G', Predicates.blocks(GTBlocks.CASING_STAINLESS_CLEAN.get()))
                            .where('K', PhoenixFissionPredicates.fissionModerators()
                                    .or(PhoenixFissionPredicates.fissionFuelRods())
                                    .or(PhoenixFissionPredicates.fissionCoolers()))
                            .where('M', Predicates.controller(Predicates.blocks(definition.get())))
+                           .where('S', Predicates.blocks(GTBlocks.CASING_LAMINATED_GLASS.get()))
                            .build())
                    .model(GTMachineModels.createWorkableCasingMachineModel(
                            PhoenixFission.id("block/fission/fissile_reaction_safe_casing"),
@@ -452,28 +451,32 @@ public class PhoenixFissionMachines {
                        .multiblock("steam_drum_separator", SteamDrumSeparatorMachine::new)
                        .langValue("§bБарабан-сепаратор РБМК")
                .generator(false).regressWhenWaiting(false)
-               .recipeModifiers((RecipeModifier) ModifierFunction.IDENTITY)
+               .recipeModifiers((machine, recipe) -> ModifierFunction.IDENTITY)
+               .recipeType(PhoenixRecipeTypes.DRUM_SEPARATOR_RECIPES)
                .appearanceBlock(PhoenixFissionBlocks.FISSILE_HEAT_SAFE_CASING)
                .pattern(definition -> FactoryBlockPattern.start()
                        // Вертикальный цилиндр 5x5, высота 7
-                       .aisle("GGGGG", "GKKKG", "GKKKG", "GKKKG", "GKKKG", "GKKKG", "GGGGG")
-                       .aisle("GKKKG", "KAAAK", "KAAAK", "KAAAK", "KAAAK", "KAAAK", "GKKKG")
-                       .aisle("GKMKG", "KAAAK", "KAAAK", "KAAAK", "KAAAK", "KAAAK", "GKMKG")
-                       .aisle("GKKKG", "KAAAK", "KAAAK", "KAAAK", "KAAAK", "KAAAK", "GKKKG")
-                       .aisle("GGGGG", "GKKKG", "GKKKG", "GKKKG", "GKKKG", "GKKKG", "GGGGG")
+                       .aisle("AGGGA", "AGGGA", "AGGGA", "AGGGA", "AGGGA", "AGXGA", "AAGAA")
+                       .aisle("GKKKG", "GKAKG", "GAAAG", "GAEAG", "GKAKG", "GEKEG", "AGGGA")
+                       .aisle("GKIKG", "GAEAG", "GAAAG", "GEEEG", "GAEAG", "GAEAG", "GGXGG")
+                       .aisle("GKKKG", "GKAKG", "GAAAG", "GAEAG", "GKAKG", "GEKEG", "AGGGA")
+                       .aisle("AGGGA", "AGMGA", "AGGGA", "AGGGA", "AGGGA", "AGXGA", "AAGAA")
                        .where('A', Predicates.air())
-                       .where('G', Predicates.blocks((Block)PhoenixFissionBlocks.FISSILE_HEAT_SAFE_CASING.get())
+                       .where('E', Predicates.blocks(ChemicalHelper.getBlock(TagPrefix.frameGt, GTMaterials.StainlessSteel)))
+//                       .where('G', Predicates.blocks(GTBlocks.STEEL_HULL.get())
+                       .where('G', Predicates.blocks(GCYMBlocks.CASING_CORROSION_PROOF.get())
                                .setMinGlobalLimited(15)
                                .or(Predicates.abilities(PartAbility.MAINTENANCE).setExactLimit(1))
-                               .or(Predicates.abilities(PartAbility.INPUT_ENERGY).setMaxGlobalLimited(2))
-                               .or(Predicates.abilities(PartAbility.IMPORT_FLUIDS).setMaxGlobalLimited(2))   // смесь
-                               .or(Predicates.abilities(PartAbility.EXPORT_FLUIDS).setMaxGlobalLimited(3)))  // пар + вода
-                       .where('K', Predicates.blocks((Block)GTBlocks.CASING_POLYTETRAFLUOROETHYLENE_PIPE.get()))
+                               .or(Predicates.abilities(PartAbility.INPUT_ENERGY).setMaxGlobalLimited(2)))
+                       .where('I', Predicates.abilities(PartAbility.IMPORT_FLUIDS).setExactLimit(1))   // смесь
+                       .where('X', Predicates.abilities(PartAbility.EXPORT_FLUIDS).setMinGlobalLimited(1).setMaxGlobalLimited(3)  // пар + вода
+                               .or(Predicates.blocks(GCYMBlocks.CASING_CORROSION_PROOF.get())))
+                       .where('K', Predicates.blocks(GTBlocks.CASING_POLYTETRAFLUOROETHYLENE_PIPE.get()))
                        .where('M', Predicates.controller(Predicates.blocks(definition.get())))
                        .build())
                .model(GTMachineModels.createWorkableCasingMachineModel(
-                       PhoenixFission.id("block/fission/fissile_heat_safe_casing"),
-                       GTCEu.id("block/multiblock/steam_separator")))
+                       GTCEu.id("block/casings/gcym/corrosion_proof_casing"),
+                       GTCEu.id("block/multiblock/gcym/large_autoclave")))
                .register();
 
        PRESSURE_RELIEF_VALVE = registerTieredMachines(
@@ -497,19 +500,20 @@ public class PhoenixFissionMachines {
                        .multiblock("spent_fuel_pool", SpentFuelPoolMachine::new)
                        .langValue("§bБассейн выдержки ОЯТ")
                .generator(false).regressWhenWaiting(false)
-               .recipeModifiers(new RecipeModifier[]{(RecipeModifier) ModifierFunction.IDENTITY})
+               .recipeModifiers((machine, recipe) -> ModifierFunction.IDENTITY)
+               .recipeType(PhoenixRecipeTypes.SPENT_FUEL_POOL_RECIPES)
                .appearanceBlock(PhoenixFissionBlocks.FISSILE_HEAT_SAFE_CASING)
                .pattern(definition -> FactoryBlockPattern.start()
                        // 7x3x7 бассейн: дно + вода + открытый верх
+                       .aisle("CCCCCCC", "CCCMCCC", "CCCCCCC")
                        .aisle("CCCCCCC", "CWWWWWC", "C.....C")
                        .aisle("CCCCCCC", "CWWWWWC", "C.....C")
-                       .aisle("CCCCCCC", "CWWWWWC", "C.....C")
-                       .aisle("CCMCCCC", "CWWWWWC", "C.....C")  // контроллер в стене
-                       .aisle("CCCCCCC", "CWWWWWC", "C.....C")
+                       .aisle("CCCCCCC", "CWWWWWC", "C.....C")  // контроллер в стене
                        .aisle("CCCCCCC", "CWWWWWC", "C.....C")
                        .aisle("CCCCCCC", "CWWWWWC", "C.....C")
-                       .where('C', Predicates.blocks((Block)PhoenixFissionBlocks.FISSILE_HEAT_SAFE_CASING.get())
-                               .setMinGlobalLimited(20)
+                       .aisle("CCCCCCC", "CCCCCCC", "CCCCCCC")
+                       .where('C', Predicates.blocks(GTBlocks.LIGHT_CONCRETE.get())
+                               .or(Predicates.blocks(GTBlocks.DARK_CONCRETE.get()))
                                .or(Predicates.abilities(PartAbility.MAINTENANCE).setExactLimit(1))
                                .or(Predicates.abilities(PartAbility.IMPORT_FLUIDS).setMaxGlobalLimited(2))
                                .or(Predicates.abilities(PartAbility.IMPORT_ITEMS).setMaxGlobalLimited(2))
@@ -520,7 +524,7 @@ public class PhoenixFissionMachines {
                        .build())
                .model(GTMachineModels.createWorkableCasingMachineModel(
                        PhoenixFission.id("block/fission/fissile_heat_safe_casing"),
-                       GTCEu.id("block/multiblock/spent_fuel_pool")))
+                       GTCEu.id("block/multiblock/blast_furnace")))
                .register();
 
       THERMOELECTRIC_GENERATOR = PhoenixFission.PHOENIX_REGISTRATE

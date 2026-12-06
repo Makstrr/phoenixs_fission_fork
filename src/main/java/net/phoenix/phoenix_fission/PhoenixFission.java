@@ -68,7 +68,6 @@ public class PhoenixFission {
       modEventBus.addGenericListener(GTRecipeType.class, this::registerRecipeTypes);
       modEventBus.addGenericListener(MachineDefinition.class, this::registerMachines);
       modEventBus.addListener(this::addCreative);
-      modEventBus.addListener(this::addItems);
       modEventBus.addListener(this::addMaterialRegistries);
       modEventBus.addListener(this::addMaterials);
       modEventBus.addListener(this::modifyMaterials);
@@ -81,15 +80,12 @@ public class PhoenixFission {
       PHOENIX_REGISTRATE.registerRegistrate();
       PhoenixFissionEntities.init();
       PhoenixFissionBlocks.init();
+      PhoenixFissionItems.init();
       PhoenixFissionGameTestFixtures.init();
       PhoenixDatagen.init();
    }
 
    public void registerConditions(RegisterEvent<String, RecipeConditionType<?>> event) {
-   }
-
-   public void addItems(ItemEvent event){
-      PhoenixFissionItems.init();
    }
 
    @SubscribeEvent

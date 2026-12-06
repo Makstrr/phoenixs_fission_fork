@@ -39,4 +39,8 @@ public interface IFissionFuelRodType extends StringRepresentable {
    default String getSerializedName() {
       return this.getName();
    }
+
+   default String getSpentFuelKey() { return "phoenix_fission:spent_fuel_assembly"; }
+   default long getSpentFuelDecayTicks() { return 72000L; }
+   default double getDecayHeatFraction() { return 0.1; }
 }
