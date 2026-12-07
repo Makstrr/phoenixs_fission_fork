@@ -28,6 +28,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.MethodsReturnNonnullByDefault;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -40,6 +41,7 @@ import net.phoenix.phoenix_fission.api.machine.multiblock.managers.FissionPressu
 import net.phoenix.phoenix_fission.api.machine.multiblock.managers.FissionThermalManager;
 import net.phoenix.phoenix_fission.api.machine.multiblock.part.AdvancedFissionScramHatchPart;
 import net.phoenix.phoenix_fission.api.machine.multiblock.part.FissionScramHatchPart;
+import net.phoenix.phoenix_fission.api.machine.multiblock.part.PressureReliefValvePart;
 import net.phoenix.phoenix_fission.api.machine.multiblock.part.SensorHatchPartMachine;
 import net.phoenix.phoenix_fission.client.gui.FissionGraphsPage;
 import net.phoenix.phoenix_fission.client.gui.FissionMathPage;
@@ -161,6 +163,32 @@ public class FissionWorkableElectricMultiblockMachine extends WorkableElectricMu
       return this.pressureManager;
    }
 
+   public int getActiveReliefValves() {
+      double totalOpening = 0.0;
+      for (IMultiPart part : this.getParts()) {
+         if (part instanceof PressureReliefValvePart valve) {
+            totalOpening += valve.getOpeningFraction();
+         }
+      }
+      return (int) Math.ceil(totalOpening);
+   }
+
+   @Override
+   public void saveCustomPersistedData(@NotNull CompoundTag tag, boolean forDrop) {
+      super.saveCustomPersistedData(tag, forDrop);
+      if (this.isThermalReactor()) {
+         tag.put("PressureManager", this.pressureManager.serializeNBT());
+      }
+   }
+
+   @Override
+   public void loadCustomPersistedData(@NotNull CompoundTag tag) {
+      super.loadCustomPersistedData(tag);
+      if (this.isThermalReactor() && tag.contains("PressureManager")) {
+         this.pressureManager.deserializeNBT(tag.getCompound("PressureManager"));
+      }
+   }
+
    public ManagedFieldHolder getFieldHolder() {
       return MANAGED_FIELD_HOLDER;
    }
@@ -243,12 +271,12 @@ public class FissionWorkableElectricMultiblockMachine extends WorkableElectricMu
 
          this.fuelManager.recalcRuntimeParallels();
          this.thermalManager.tickThermalLogic(running);
-         this.pressureManager.tick(
-                 running,
-                 this.lastHeatGainedPerTick,
-                 this.lastHeatRemovedPerTick > 0 ? (long)this.lastHeatRemovedPerTick : 0L,
-                 0L // coolantInjected = 0 для базового случая; см. ниже
-         );
+//         this.pressureManager.tick(  // перенесен в реализации рбмк и ввэр
+//                 running,
+//                 this.lastHeatGainedPerTick,
+//                 this.lastHeatRemovedPerTick > 0 ? (long)this.lastHeatRemovedPerTick : 0L,
+//                 0L // coolantInjected = 0 для базового случая; см. ниже
+//         );
          this.tickPeripheralHatches();
          this.markDirty();
       }
@@ -263,7 +291,7 @@ public class FissionWorkableElectricMultiblockMachine extends WorkableElectricMu
          return false;
       }
 
-      // Тепловые (РБМК/ВВЭР) не зависят от GTRecipe — им важен только расход топлива
+      // Тепловые (РБМК/ВВЭР) не зависят от GTRecipe - им важен только расход топлива
       if (this.isThermalReactor()) {
          return this.fuelManager.hasFuelAvailableForNextTick();
       }
@@ -350,6 +378,13 @@ public class FissionWorkableElectricMultiblockMachine extends WorkableElectricMu
       super.addDisplayText(textList);
       if (!this.isFormed()) {
          textList.add(Component.translatable("phoenix_fission.not_formed").withStyle(s -> s.withColor(16729156)));
+      } else if (this.isThermalReactor()) {
+         textList.add(Component.literal(String.format(
+                 "Давление контура: %.2f / %.2f МПа%s",
+                 this.pressureManager.getPressureMPa(),
+                 this.pressureManager.getNominalMPa(),
+                 this.pressureManager.isRuptured() ? " §c[РАЗРЫВ]" : ""
+         )));
       } else {
          this.thermalManager.addDisplayText(textList);
          this.fuelManager.addDisplayText(textList);

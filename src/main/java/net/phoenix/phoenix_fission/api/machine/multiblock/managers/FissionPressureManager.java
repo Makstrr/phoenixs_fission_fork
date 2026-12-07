@@ -3,12 +3,14 @@ package net.phoenix.phoenix_fission.api.machine.multiblock.managers;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiPart;
 import java.util.List;
 import net.minecraft.ChatFormatting;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraftforge.common.util.INBTSerializable;
 import net.phoenix.phoenix_fission.api.machine.multiblock.FissionWorkableElectricMultiblockMachine;
 import net.phoenix.phoenix_fission.api.machine.multiblock.part.PressureReliefValvePart;
 import net.phoenix.phoenix_fission.configs.PhoenixFissionConfigs;
 
-public class FissionPressureManager {
+public class FissionPressureManager implements INBTSerializable<CompoundTag> {
     protected final FissionWorkableElectricMultiblockMachine machine;
 
     // === Физические константы ===
@@ -95,6 +97,28 @@ public class FissionPressureManager {
         }
     }
 
+    @Override
+    public CompoundTag serializeNBT() {
+        CompoundTag tag = new CompoundTag();
+        tag.putDouble("pressureMPa", this.pressureMPa);
+        tag.putBoolean("ruptured", this.ruptured);
+        tag.putDouble("reliefOpening", this.reliefOpening);
+        return tag;
+    }
+
+    @Override
+    public void deserializeNBT(CompoundTag tag) {
+        if (tag.contains("pressureMPa")) {
+            this.pressureMPa = tag.getDouble("pressureMPa");
+        }
+        if (tag.contains("ruptured")) {
+            this.ruptured = tag.getBoolean("ruptured");
+        }
+        if (tag.contains("reliefOpening")) {
+            this.reliefOpening = tag.getDouble("reliefOpening");
+        }
+    }
+
     // ============================================================
     // Основной тик
     // ============================================================
@@ -152,23 +176,41 @@ public class FissionPressureManager {
     }
 
     private void updateReliefValve() {
-        // Ручные клапаны через редстоун/детали (см. PressureReliefValvePart)
-        double manualOpening = 0.0;
+        int valveCount = 0;
+        double manualSum = 0.0;
+
         for (IMultiPart part : this.machine.getParts()) {
             if (part instanceof PressureReliefValvePart valve) {
-                manualOpening = Math.max(manualOpening, valve.getOpeningFraction());
+                valveCount++;
+                manualSum += valve.getOpeningFraction();
             }
         }
 
-        // Автоматическое открытие при превышении максимума
-        double autoOpening = 0.0;
+        // Если клапанов в конструкции нет — аварийный сброс невозможен
+        if (valveCount == 0) {
+            this.reliefOpening = 0.0;
+            return;
+        }
+
+        // Автоматическое открытие при превышении максимума (на каждый клапан)
+        double autoPerValve = 0.0;
         if (this.pressureMPa > this.maxOperationalMPa) {
             double excess = this.pressureMPa - this.maxOperationalMPa;
             double range = Math.max(0.01, this.ruptureMPa - this.maxOperationalMPa);
-            autoOpening = Math.min(1.0, excess / range);
+            autoPerValve = Math.min(1.0, excess / range);
         }
 
-        this.reliefOpening = Math.max(manualOpening, autoOpening);
+        // Итоговое открытие: каждый клапан открыт минимум на autoPerValve или вручную редстоуном
+        double totalEffectiveOpening = 0.0;
+        for (IMultiPart part : this.machine.getParts()) {
+            if (part instanceof PressureReliefValvePart valve) {
+                double effective = Math.max(valve.getOpeningFraction(), autoPerValve);
+                totalEffectiveOpening += effective;
+            }
+        }
+
+        // 1 клапан даёт reliefOpening = 1.0, 2 клапана = 2.0 (удвоенный сброс)
+        this.reliefOpening = totalEffectiveOpening;
     }
 
     private double computeLowPressureDebuff() {
@@ -187,7 +229,7 @@ public class FissionPressureManager {
         this.machine.markDirty();
     }
 
-    private void tickPostRupture() {
+    public void tickPostRupture() {
         // Давление падает к атмосферному
         this.pressureMPa = Math.max(ATMOSPHERIC_MPA, this.pressureMPa - 0.1);
         this.reliefOpening = 1.0;

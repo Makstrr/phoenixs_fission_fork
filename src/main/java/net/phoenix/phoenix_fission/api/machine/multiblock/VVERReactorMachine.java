@@ -2,6 +2,7 @@ package net.phoenix.phoenix_fission.api.machine.multiblock;
 
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.machine.IMachineBlockEntity;
+import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiPart;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.lowdragmc.lowdraglib.syncdata.annotation.DescSynced;
 import com.lowdragmc.lowdraglib.syncdata.annotation.Persisted;
@@ -13,6 +14,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.fluids.FluidStack;
 import net.phoenix.phoenix_fission.api.machine.multiblock.managers.FissionPressureManager;
+import net.phoenix.phoenix_fission.api.machine.multiblock.part.PressureReliefValvePart;
 import net.phoenix.phoenix_fission.configs.PhoenixFissionConfigs;
 import org.jetbrains.annotations.NotNull;
 
@@ -29,6 +31,7 @@ public class VVERReactorMachine extends FissionWorkableElectricMultiblockMachine
     public static final double VVER_NOMINAL_PRESSURE_MPA = 16.0;
     public static final double VVER_MIN_PRESSURE_MPA = 12.0;
     public static final double VVER_NEGATIVE_VOID_GAIN = -0.35;
+    private long lastWaterInjectedMb = 0L;
 
     @Persisted @DescSynced public double primaryLoopPressureMPa = 0.0;
     @Persisted @DescSynced public double steamGeneratorLoad = 0.0;
@@ -62,11 +65,27 @@ public class VVERReactorMachine extends FissionWorkableElectricMultiblockMachine
 
     @Override
     protected void reactorTick() {
+        super.reactorTick();
         if (this.getLevel() != null && !this.getLevel().isClientSide() && this.isFormed()) {
+            for (IMultiPart part : this.getParts()) {
+                if (part instanceof PressureReliefValvePart valve) valve.pollRedstone();
+            }
             this.tickSteamProduction();
             this.updatePressureState();
+
+            double heatDelta = this.lastHeatGainedPerTick - this.lastHeatRemovedPerTick;
+            boolean isRunning = this.lastHeatGainedPerTick > 0.0 || this.getRecipeLogic().isWorking();
+            this.getPressureManager().tick(
+                    isRunning,
+                    heatDelta,
+                    this.lastSteamOutputMb,
+                    this.lastWaterInjectedMb
+            );
+
+            if (this.getPressureManager().isRuptured()) {
+                this.getPressureManager().tickPostRupture();
+            }
         }
-        super.reactorTick();
     }
 
     private void tickSteamProduction() {
@@ -120,6 +139,12 @@ public class VVERReactorMachine extends FissionWorkableElectricMultiblockMachine
 
     private double getBaseReactivity() {
         return this.baseReactivity;
+    }
+
+    @Override
+    public double getEffectiveReactivityFactor() {
+        double base = super.getEffectiveReactivityFactor();
+        return Math.max(0.0, Math.min(2.0, base + this.voidCoefficient));
     }
 
     @Override

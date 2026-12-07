@@ -29,6 +29,10 @@ public class PressureReliefValvePart extends TieredPartMachine {
 
     public double getOpeningFraction() { return this.openingFraction; }
 
+    public boolean isOpen() {
+        return this.openingFraction > 0.0;
+    }
+
     /** Вызывается реактором каждый тик — синхронизирует с редстоуном. */
     public void pollRedstone() {
         if (this.getLevel() == null) return;

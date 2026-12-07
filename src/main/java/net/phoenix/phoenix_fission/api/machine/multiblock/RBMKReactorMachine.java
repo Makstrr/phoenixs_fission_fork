@@ -38,6 +38,7 @@ public class RBMKReactorMachine extends FissionWorkableElectricMultiblockMachine
     public static final double RBMK_VOID_GAIN = 0.75;
     public static final double RBMK_PROMPT_VOID = 0.85;
     public static final double RBMK_ROD_MAX_SUPPRESSION = 0.95;
+    private long lastWaterInjectedMb = 0L;
 
     // === Скорости стержней ===
     public static final double ROD_SPEED_MANUAL = 0.004;    // ~4 сек от 0 до 100%
@@ -134,11 +135,10 @@ public class RBMKReactorMachine extends FissionWorkableElectricMultiblockMachine
     @Override
     protected void reactorTick() {
         if (this.getLevel() == null || this.getLevel().isClientSide() || !this.isFormed()) {
-            for (IMultiPart part : this.getParts()) {
-                if (part instanceof PressureReliefValvePart valve) valve.pollRedstone();
-            }
-            super.reactorTick();
             return;
+        }
+        for (IMultiPart part : this.getParts()) {
+            if (part instanceof PressureReliefValvePart valve) valve.pollRedstone();
         }
         this.pollRedstone();
 
@@ -162,6 +162,20 @@ public class RBMKReactorMachine extends FissionWorkableElectricMultiblockMachine
 
         // 6. Производство пара из тепла этого тика
         this.tickSteamProduction();
+
+        // 7. Обновление давления (после генерации пара и закачки воды)
+        double heatDelta = this.lastHeatGainedPerTick - this.lastHeatRemovedPerTick;
+        boolean isRunning = this.lastHeatGainedPerTick > 0.0 || this.getRecipeLogic().isWorking();
+        this.getPressureManager().tick(
+                isRunning,
+                heatDelta,
+                this.lastSteamOutputMb,
+                this.lastWaterInjectedMb
+        );
+
+        if (this.getPressureManager().isRuptured()) {
+            this.getPressureManager().tickPostRupture();
+        }
     }
 
     private void pollRedstone() {
@@ -260,6 +274,7 @@ public class RBMKReactorMachine extends FissionWorkableElectricMultiblockMachine
     // ============================================================
     private void tickSteamProduction() {
         this.lastSteamOutputMb = 0L;
+        this.lastWaterInjectedMb = 0L;
         if (!this.isRunningForHud() || this.isScramActive()) return;
 
         double heatProduced = this.lastHeatGainedPerTick;
@@ -274,6 +289,7 @@ public class RBMKReactorMachine extends FissionWorkableElectricMultiblockMachine
 
         FluidStack waterIn = new FluidStack(Fluids.WATER, waterMb);
         if (!this.executeFluidIO(waterIn, IO.IN, false)) return;
+        this.lastWaterInjectedMb = waterMb;
 
         FluidStack mixtureOut = PhoenixFissionMaterials.STEAM_WATER_MIXTURE.getFluid(steamMb);
         if (!this.executeFluidIO(mixtureOut, IO.OUT, false)) {

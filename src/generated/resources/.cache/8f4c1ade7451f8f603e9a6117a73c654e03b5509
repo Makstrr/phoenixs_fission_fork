@@ -1,4 +1,4 @@
-// 1.20.1	2026-12-06T20:38:47.7947883	Registrate Provider for phoenix_fission [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), generic_server_provider, Blockstates, Item models, Lang (en_us/en_ud), generic_client_provider]
+// 1.20.1	2026-12-07T18:23:50.159888	Registrate Provider for phoenix_fission [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), generic_server_provider, Blockstates, Item models, Lang (en_us/en_ud), generic_client_provider]
 1525a8da51828e35ea6a43e452d3bd868cf3aec8 assets/phoenix_fission/blockstates/empty_reactor_component.json
 55c995c8f6c6cbcad504eabd3fb1ce019fef80c9 assets/phoenix_fission/blockstates/ev_fission_advanced_scram_hatch.json
 19f421f3458e2af74718a402ec6b02ee6c9e65d9 assets/phoenix_fission/blockstates/ev_fission_advanced_stability_sensor.json
@@ -66,7 +66,7 @@ bb26f29f821d7b72bf19c147d5a68d53f9ab8bb6 assets/phoenix_fission/models/block/mac
 f00350ca922be62c84635acf8b50b5b960e9beac assets/phoenix_fission/models/block/machine/molten_salt_reactor.json
 c717ce0c56f37ef2727c36a58a4d8ea6fed0ec10 assets/phoenix_fission/models/block/machine/pressurized_fission_reactor.json
 6d43cf2ee0f4fcea48b9ea1d903ed57e36bd52f1 assets/phoenix_fission/models/block/machine/rbmk_reactor.json
-fc59bcaac5d00589f299ea0916bba51b14472dae assets/phoenix_fission/models/block/machine/spent_fuel_pool.json
+e42d27e35db0f5ed3296600fb3e52fcf0ab7e65e assets/phoenix_fission/models/block/machine/spent_fuel_pool.json
 6d12bd136e0039f279a6da2e8a09b762b503b0b6 assets/phoenix_fission/models/block/machine/steam_drum_separator.json
 9ab0a20246c5d6831db837afdabcc84cf2981b89 assets/phoenix_fission/models/block/machine/thermoelectric_generator.json
 f3dadf325541b7368eaa0fa153760832e0e77acf assets/phoenix_fission/models/block/machine/uv_pressure_relief_valve.json

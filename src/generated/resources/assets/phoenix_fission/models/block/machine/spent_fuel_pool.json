@@ -3,16 +3,14 @@
   "loader": "gtceu:machine",
   "machine": "phoenix_fission:spent_fuel_pool",
   "texture_overrides": {
-    "all": "phoenix_fission:block/fission/fissile_heat_safe_casing"
+    "all": "gtceu:block/casings/mechanic/machine_casing_assembly_control"
   },
   "variants": {
     "is_formed=false,recipe_logic_status=idle": {
       "model": {
         "parent": "gtceu:block/machine/template/cube_all/sided",
         "textures": {
-          "all": "phoenix_fission:block/fission/fissile_heat_safe_casing",
-          "overlay_front": "gtceu:block/multiblock/blast_furnace/overlay_front",
-          "overlay_front_emissive": "gtceu:block/multiblock/blast_furnace/overlay_front_emissive"
+          "all": "gtceu:block/casings/mechanic/machine_casing_assembly_control"
         }
       }
     },
@@ -20,9 +18,7 @@
       "model": {
         "parent": "gtceu:block/machine/template/cube_all/sided",
         "textures": {
-          "all": "phoenix_fission:block/fission/fissile_heat_safe_casing",
-          "overlay_front": "gtceu:block/multiblock/blast_furnace/overlay_front_paused",
-          "overlay_front_emissive": "gtceu:block/multiblock/blast_furnace/overlay_front_paused_emissive"
+          "all": "gtceu:block/casings/mechanic/machine_casing_assembly_control"
         }
       }
     },
@@ -30,9 +26,7 @@
       "model": {
         "parent": "gtceu:block/machine/template/cube_all/sided",
         "textures": {
-          "all": "phoenix_fission:block/fission/fissile_heat_safe_casing",
-          "overlay_front": "gtceu:block/multiblock/blast_furnace/overlay_front_active",
-          "overlay_front_emissive": "gtceu:block/multiblock/blast_furnace/overlay_front_active_emissive"
+          "all": "gtceu:block/casings/mechanic/machine_casing_assembly_control"
         }
       }
     },
@@ -40,9 +34,7 @@
       "model": {
         "parent": "gtceu:block/machine/template/cube_all/sided",
         "textures": {
-          "all": "phoenix_fission:block/fission/fissile_heat_safe_casing",
-          "overlay_front": "gtceu:block/multiblock/blast_furnace/overlay_front_active",
-          "overlay_front_emissive": "gtceu:block/multiblock/blast_furnace/overlay_front_active_emissive"
+          "all": "gtceu:block/casings/mechanic/machine_casing_assembly_control"
         }
       }
     },
@@ -50,9 +42,7 @@
       "model": {
         "parent": "gtceu:block/machine/template/cube_all/sided",
         "textures": {
-          "all": "phoenix_fission:block/fission/fissile_heat_safe_casing",
-          "overlay_front": "gtceu:block/multiblock/blast_furnace/overlay_front",
-          "overlay_front_emissive": "gtceu:block/multiblock/blast_furnace/overlay_front_emissive"
+          "all": "gtceu:block/casings/mechanic/machine_casing_assembly_control"
         }
       }
     },
@@ -60,9 +50,7 @@
       "model": {
         "parent": "gtceu:block/machine/template/cube_all/sided",
         "textures": {
-          "all": "phoenix_fission:block/fission/fissile_heat_safe_casing",
-          "overlay_front": "gtceu:block/multiblock/blast_furnace/overlay_front_paused",
-          "overlay_front_emissive": "gtceu:block/multiblock/blast_furnace/overlay_front_paused_emissive"
+          "all": "gtceu:block/casings/mechanic/machine_casing_assembly_control"
         }
       }
     },
@@ -70,9 +58,7 @@
       "model": {
         "parent": "gtceu:block/machine/template/cube_all/sided",
         "textures": {
-          "all": "phoenix_fission:block/fission/fissile_heat_safe_casing",
-          "overlay_front": "gtceu:block/multiblock/blast_furnace/overlay_front_active",
-          "overlay_front_emissive": "gtceu:block/multiblock/blast_furnace/overlay_front_active_emissive"
+          "all": "gtceu:block/casings/mechanic/machine_casing_assembly_control"
         }
       }
     },
@@ -80,9 +66,7 @@
       "model": {
         "parent": "gtceu:block/machine/template/cube_all/sided",
         "textures": {
-          "all": "phoenix_fission:block/fission/fissile_heat_safe_casing",
-          "overlay_front": "gtceu:block/multiblock/blast_furnace/overlay_front_active",
-          "overlay_front_emissive": "gtceu:block/multiblock/blast_furnace/overlay_front_active_emissive"
+          "all": "gtceu:block/casings/mechanic/machine_casing_assembly_control"
         }
       }
     }
